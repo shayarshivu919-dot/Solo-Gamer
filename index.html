@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Solo Gamer - Esports Tournament App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Rajdhani for Esports Aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#09090b',
+                        cardbg: '#121216',
+                        cardborder: '#27272a',
+                        accent: '#10b981',
+                        accenthover: '#059669',
+                        gold: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050507;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.25); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.55); }
+        }
+        .glow-badge {
+            animation: pulseGlow 2.5s infinite;
+        }
+        .tab-active {
+            color: #10b981;
+        }
+        .tab-active i {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Mobile App Shell Container -->
+    <div id="app-shell" class="w-full max-w-md mx-auto min-h-screen bg-darkbg relative flex flex-col border-x border-zinc-800/80 shadow-2xl pb-20">
+        
+        <!-- Top App Header -->
+        <header class="sticky top-0 z-30 bg-darkbg/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+            <div onclick="handleSecretAdminTap()" class="flex items-center gap-2.5 cursor-pointer select-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-trophy text-white text-base"></i>
+                </div>
+                <div>
+                    <h1 class="font-gaming font-bold text-xl tracking-wide leading-none text-white">SOLO <span class="text-emerald-400">GAMER</span></h1>
+                    <span id="mode-indicator" class="text-[10px] font-medium uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Live Arena
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Exit Admin Button (Visible ONLY when Admin is unlocked) -->
+                <button onclick="exitAdminMode()" id="admin-exit-btn" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Exit Admin</span>
+                </button>
+
+                <!-- Wallet Pill -->
+                <button onclick="switchTab('wallet')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/50 flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-wallet text-emerald-400 text-xs"></i>
+                    <span class="font-gaming font-bold text-sm text-white">&#8377;<span id="header-balance">50</span></span>
+                    <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] ml-0.5">+</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+        <!-- ==================== MAIN CONTENT VIEWS ==================== -->
+        <main class="flex-1 p-4 space-y-5">
+
+            <!-- 1. HOME VIEW (TOURNAMENTS) -->
+            <section id="view-home" class="space-y-4">
+                <!-- Promo Banner -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-900/80 via-teal-900/70 to-zinc-900 border border-emerald-500/30 p-4 shadow-lg">
+                    <div class="relative z-10 max-w-[78%]">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-1">Daily Mega Custom</span>
+                        <h2 class="font-gaming font-bold text-xl text-white leading-tight">Khelo & Jeeto Real Cash Instantly!</h2>
+                        <p class="text-xs text-zinc-300 mt-1">Room ID & Password match start se 15 min pehle "My Room" mein milega.</p>
+                    </div>
+                    <i class="fa-solid fa-gamepad text-6xl text-emerald-400/15 absolute -right-2 -bottom-2 rotate-12"></i>
+                </div>
+
+                <!-- Game Category Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                    <button onclick="filterGame('ALL')" data-game="ALL" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20 whitespace-nowrap transition">
+                        All Games
+                    </button>
+                    <button onclick="filterGame('BGMI')" data-game="BGMI" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
+                        BGMI
+                    </button>
+                    <button onclick="filterGame('Free Fire')" data-game="Free Fire" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
+                        Free Fire MAX
+                    </button>
+                    <button onclick="filterGame('Ludo')" data-game="Ludo" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
+                        Ludo King
+                    </button>
+                </div>
+
+                <!-- Section Header -->
+                <div class="flex items-center justify-between">
+                    <h3 class="font-gaming font-bold text-lg tracking-wide text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        UPCOMING TOURNAMENTS
+                    </h3>
+                    <span id="match-count-badge" class="text-xs text-zinc-400">3 Matches</span>
+                </div>
+
+                <!-- Tournament Cards List -->
+                <div id="matches-list" class="space-y-4">
+                    <!-- Dynamic Tournament Cards Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- 2. MY MATCHES VIEW (ROOM ID & PASSWORD) -->
+            <section id="view-mymatches" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-gaming font-bold text-xl text-white">MY JOINED MATCHES</h2>
+                    <span class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300" id="joined-count">0 Joined</span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
+                    <i class="fa-solid fa-key text-amber-400 text-sm mt-0.5"></i>
+                    <p class="text-xs text-amber-200/90 leading-relaxed">
+                        Match shuru hone se 10-15 minute pehle yahan <strong>Room ID aur Password</strong> show hoga. Time par custom room join karein.
+                    </p>
+                </div>
+
+                <div id="my-matches-list" class="space-y-4">
+                    <!-- Dynamic Joined Matches Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- 3. WALLET VIEW -->
+            <section id="view-wallet" class="hidden space-y-5">
+                <!-- Total Balance Card -->
+                <div class="rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950/50 border border-zinc-800 p-5 shadow-xl">
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider font-medium">Total Wallet Balance</p>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span class="text-2xl font-bold text-emerald-400">&#8377;</span>
+                        <span id="wallet-total" class="font-gaming font-bold text-4xl text-white">50</span>
+                    </div>
+
+                    <!-- Sub-balances -->
+                    <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-zinc-800/80">
+                        <div class="bg-darkbg/60 p-3 rounded-xl border border-zinc-800/60">
+                            <span class="text-[11px] text-zinc-400 block">Deposit / Bonus</span>
+                            <span class="font-gaming font-bold text-lg text-white">&#8377;<span id="wallet-deposit">50</span></span>
+                        </div>
+                        <div class="bg-darkbg/60 p-3 rounded-xl border border-zinc-800/60">
+                            <span class="text-[11px] text-zinc-400 block">Winning Cash</span>
+                            <span class="font-gaming font-bold text-lg text-amber-400">&#8377;<span id="wallet-winnings">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button onclick="openModal('modal-add-money')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-95">
+                            <i class="fa-solid fa-circle-plus"></i> Add Money
+                        </button>
+                        <button onclick="openModal('modal-withdraw')" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm border border-zinc-700 flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-building-columns text-amber-400"></i> Withdraw
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Transaction History -->
+                <div>
+                    <h3 class="font-gaming font-bold text-lg text-white mb-3">RECENT TRANSACTIONS</h3>
+                    <div id="transactions-list" class="space-y-2.5">
+                        <!-- Dynamic Transactions -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PROFILE VIEW -->
+            <section id="view-profile" class="hidden space-y-5">
+                <!-- Profile Header Card -->
+                <div class="rounded-2xl bg-cardbg border border-cardborder p-5 flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-cyan-500 p-0.5 shrink-0">
+                        <div class="w-full h-full bg-zinc-900 rounded-[14px] flex items-center justify-center">
+                            <i class="fa-solid fa-user-astronaut text-2xl text-emerald-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h2 id="profile-name-display" class="font-gaming font-bold text-xl text-white truncate">ProGamer_IND</h2>
+                        <p class="text-xs text-zinc-400 truncate">UID: <span id="profile-uid-display" class="text-zinc-200 font-mono">5192837465</span></p>
+                        <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">
+                            <i class="fa-solid fa-circle-check"></i> Verified Player
+                        </span>
+                    </div>
+                    <button onclick="openModal('modal-edit-profile')" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </div>
+
+                <!-- Career Stats -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
+                        <i class="fa-solid fa-crosshairs text-emerald-400 text-sm mb-1"></i>
+                        <div id="stat-matches" class="font-gaming font-bold text-xl text-white">0</div>
+                        <div class="text-[11px] text-zinc-400">Played</div>
+                    </div>
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
+                        <i class="fa-solid fa-skull text-rose-400 text-sm mb-1"></i>
+                        <div id="stat-kills" class="font-gaming font-bold text-xl text-white">0</div>
+                        <div class="text-[11px] text-zinc-400">Total Kills</div>
+                    </div>
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
+                        <i class="fa-solid fa-indian-rupee-sign text-amber-400 text-sm mb-1"></i>
+                        <div id="stat-won" class="font-gaming font-bold text-xl text-white">&#8377;0</div>
+                        <div class="text-[11px] text-zinc-400">Total Won</div>
+                    </div>
+                </div>
+
+                <!-- Refer & Earn Box -->
+                <div class="rounded-2xl bg-gradient-to-r from-indigo-950/80 to-purple-950/60 border border-indigo-500/30 p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-gaming font-bold text-lg text-white">REFER & EARN &#8377;20</h3>
+                            <p class="text-xs text-indigo-200/80 mt-0.5">Dost ko invite karein aur uske pehle match par &#8377;20 bonus paayein.</p>
+                        </div>
+                        <i class="fa-solid fa-gift text-3xl text-indigo-400"></i>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2">
+                        <div class="flex-1 bg-darkbg/80 border border-indigo-500/30 rounded-xl px-3 py-2 font-mono text-sm font-bold text-indigo-300 tracking-wider">
+                            SOLO2026
+                        </div>
+                        <button onclick="copyText('SOLO2026', 'Referral Code')" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs transition active:scale-95">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- App Options -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl divide-y divide-zinc-800/80 overflow-hidden">
+                    <div class="p-3.5 flex items-center justify-between text-left">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 w-5 text-center"></i>
+                            <span class="text-sm font-medium text-white">Fair Play & Anti-Cheat</span>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-400">Active</span>
+                    </div>
+                    <div onclick="handleSecretAdminTap()" class="p-3.5 flex items-center justify-between text-left cursor-pointer select-none">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-info text-zinc-400 w-5 text-center"></i>
+                            <span class="text-sm font-medium text-zinc-300">App Version</span>
+                        </div>
+                        <span class="text-xs font-mono text-zinc-500">v2.6 Pro Live</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. SECRET ORGANIZER ADMIN PANEL (HIDDEN FROM PLAYERS) -->
+            <section id="view-admin" class="hidden space-y-4">
+                <!-- Organizer Header Card -->
+                <div class="rounded-2xl bg-gradient-to-r from-amber-950/70 via-zinc-900 to-zinc-900 border border-amber-500/40 p-4 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">Organizer Access</span>
+                            <h2 class="font-gaming font-bold text-xl text-white mt-1">TOURNAMENT CONTROL PANEL</h2>
+                        </div>
+                        <i class="fa-solid fa-crown text-2xl text-amber-400"></i>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-zinc-800/80 text-center">
+                        <div>
+                            <span class="text-[10px] text-zinc-400 block">Live Matches</span>
+                            <span id="admin-stat-matches" class="font-gaming font-bold text-lg text-white">0</span>
+                        </div>
+                        <div class="border-x border-zinc-800">
+                            <span class="text-[10px] text-zinc-400 block">Total Players</span>
+                            <span id="admin-stat-players" class="font-gaming font-bold text-lg text-emerald-400">1</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-zinc-400 block">Pending Req</span>
+                            <span id="admin-stat-pending" class="font-gaming font-bold text-lg text-amber-400">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Navigation Sub-Tabs -->
+                <div class="grid grid-cols-4 gap-1.5 bg-zinc-900 p-1.5 rounded-xl border border-zinc-800">
+                    <button onclick="switchAdminSubTab('create')" id="admintab-create" class="admin-sub-btn py-2 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 transition">
+                        + Match
+                    </button>
+                    <button onclick="switchAdminSubTab('rooms')" id="admintab-rooms" class="admin-sub-btn py-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">
+                        Rooms
+                    </button>
+                    <button onclick="switchAdminSubTab('payments')" id="admintab-payments" class="admin-sub-btn py-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition relative">
+                        Payments
+                        <span id="pending-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] flex items-center justify-center font-bold">0</span>
+                    </button>
+                    <button onclick="switchAdminSubTab('setup')" id="admintab-setup" class="admin-sub-btn py-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">
+                        Winners/Setup
+                    </button>
+                </div>
+
+                <!-- SUB-TAB 1: CREATE NEW TOURNAMENT -->
+                <div id="admin-sub-create" class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+                    <h3 class="font-gaming font-bold text-lg text-white">PUBLISH NEW TOURNAMENT</h3>
+                    <form onsubmit="handleCreateMatch(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Select Game</label>
+                                <select id="new-match-game" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                    <option value="BGMI">BGMI</option>
+                                    <option value="Free Fire">Free Fire MAX</option>
+                                    <option value="Ludo">Ludo King</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Match Time</label>
+                                <input type="text" id="new-match-time" value="Today, 9:00 PM" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Tournament Title</label>
+                            <input type="text" id="new-match-title" placeholder="e.g. Sunday Mega Squad Battle #1" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Map & Mode</label>
+                                <input type="text" id="new-match-map" value="Erangel - Squad" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Total Slots</label>
+                                <input type="number" id="new-match-slots" value="48" min="2" max="100" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Entry Fee (&#8377;)</label>
+                                <input type="number" id="new-match-entry" value="20" min="0" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Prize Pool (&#8377;)</label>
+                                <input type="number" id="new-match-prize" value="800" min="0" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-amber-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Per Kill (&#8377;)</label>
+                                <input type="number" id="new-match-kill" value="10" min="0" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition active:scale-95">
+                            <i class="fa-solid fa-rocket mr-1"></i> Launch Tournament Live
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SUB-TAB 2: MANAGE ROOM IDs & JOINED PLAYERS -->
+                <div id="admin-sub-rooms" class="hidden space-y-3">
+                    <div id="admin-matches-list" class="space-y-3">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 3: APPROVE DEPOSITS & WITHDRAWALS -->
+                <div id="admin-sub-payments" class="hidden space-y-3">
+                    <div id="admin-payments-list" class="space-y-3">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 4: WINNERS PRIZE DISTRIBUTION & APP SETTINGS -->
+                <div id="admin-sub-setup" class="hidden space-y-4">
+                    <!-- Award Prize Money to Winners -->
+                    <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-gaming font-bold text-lg text-white flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-400"></i> AWARD WINNER PRIZE
+                            </h3>
+                        </div>
+                        <p class="text-[11px] text-zinc-400">Match khatam hone ke baad winner player ke wallet mein seedha Winning Cash bhejein:</p>
+                        <div id="admin-players-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Registered Players List -->
+                        </div>
+                    </div>
+
+                    <!-- Organizer Payment & Security Settings (No Coding Needed!) -->
+                    <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+                        <h3 class="font-gaming font-bold text-lg text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-emerald-400"></i> APP & UPI SETTINGS
+                        </h3>
+                        <form onsubmit="saveOrganizerSettings(event)" class="space-y-3">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Your UPI ID (Players ispar entry fees bhejenge)</label>
+                                <input type="text" id="setting-upi-id" placeholder="yourname@okaxis" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-emerald-400 font-mono focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="text-[11px] text-zinc-400 block mb-1">Secret Admin PIN</label>
+                                    <input type="text" id="setting-admin-pin" maxlength="8" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-amber-400 font-mono focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-zinc-400 block mb-1">New User Bonus (&#8377;)</label>
+                                    <input type="number" id="setting-welcome-bonus" min="0" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs transition active:scale-95">
+                                Save All Settings Live
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+        <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-2 py-2 flex items-center justify-around z-30">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn tab-active flex flex-col items-center justify-center p-2 rounded-xl w-16 transition">
+                <i class="fa-solid fa-fire text-lg mb-1"></i>
+                <span class="text-[11px] font-semibold">Matches</span>
+            </button>
+            <button onclick="switchTab('mymatches')" data-tab="mymatches" class="nav-btn text-zinc-400 hover:text-zinc-200 flex flex-col items-center justify-center p-2 rounded-xl w-16 transition relative">
+                <i class="fa-solid fa-gamepad text-lg mb-1"></i>
+                <span class="text-[11px] font-semibold">My Room</span>
+            </button>
+            <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-btn text-zinc-400 hover:text-zinc-200 flex flex-col items-center justify-center p-2 rounded-xl w-16 transition">
+                <i class="fa-solid fa-wallet text-lg mb-1"></i>
+                <span class="text-[11px] font-semibold">Wallet</span>
+            </button>
+            <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn text-zinc-400 hover:text-zinc-200 flex flex-col items-center justify-center p-2 rounded-xl w-16 transition">
+                <i class="fa-solid fa-user text-lg mb-1"></i>
+                <span class="text-[11px] font-semibold">Profile</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Join Match Confirmation Modal -->
+    <div id="modal-join" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+        <div class="bg-cardbg border border-zinc-700 w-full max-w-md rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="font-gaming font-bold text-xl text-white">JOIN TOURNAMENT</h3>
+                <button onclick="closeModal('modal-join')" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <div id="join-modal-details" class="bg-darkbg p-3.5 rounded-xl border border-zinc-800 space-y-1">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">Confirm Your In-Game Name (IGN)</label>
+                <input type="text" id="join-ign-input" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" placeholder="Enter your exact game name">
+                <p class="text-[11px] text-zinc-500 mt-1">Galat In-Game Name hone par room se kick kiya ja sakta hai.</p>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('modal-join')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-sm">Cancel</button>
+                <button onclick="confirmJoinMatch()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-sm shadow-lg shadow-emerald-500/20">Pay & Join</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Add Money (UPI QR + UTR) Modal -->
+    <div id="modal-add-money" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+        <div class="bg-cardbg border border-zinc-700 w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="font-gaming font-bold text-xl text-white">ADD CASH VIA UPI</h3>
+                <button onclick="closeModal('modal-add-money')" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Inline SVG QR Code -->
+            <div class="bg-white p-4 rounded-2xl flex flex-col items-center justify-center w-48 mx-auto shadow-inner">
+                <svg viewBox="0 0 100 100" class="w-36 h-36 text-zinc-900 fill-current">
+                    <rect x="10" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="17" y="17" width="11" height="11"/>
+                    <rect x="65" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="72" y="17" width="11" height="11"/>
+                    <rect x="10" y="65" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="17" y="72" width="11" height="11"/>
+                    <rect x="45" y="12" width="10" height="10"/>
+                    <rect x="45" y="30" width="10" height="25"/>
+                    <rect x="12" y="45" width="22" height="10"/>
+                    <rect x="65" y="45" width="25" height="10"/>
+                    <rect x="45" y="65" width="15" height="25"/>
+                    <rect x="70" y="65" width="20" height="12"/>
+                    <rect x="75" y="82" width="15" height="8"/>
+                </svg>
+                <span class="text-[10px] font-bold text-zinc-800 mt-1 tracking-wider">SCAN WITH ANY UPI APP</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-darkbg border border-zinc-800 rounded-xl px-3 py-2">
+                <span id="display-organizer-upi" class="text-xs font-mono text-zinc-300">sologamer.esports@upi</span>
+                <button type="button" onclick="copyText(document.getElementById('display-organizer-upi').textContent, 'UPI ID')" class="text-xs font-bold text-emerald-400 hover:underline">Copy UPI</button>
+            </div>
+
+            <form onsubmit="submitAddMoney(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Amount Paid (&#8377;)</label>
+                    <div class="grid grid-cols-4 gap-2 mb-2">
+                        <button type="button" onclick="document.getElementById('add-amount').value=50" class="py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-white hover:bg-emerald-500/20 hover:text-emerald-400">&#8377;50</button>
+                        <button type="button" onclick="document.getElementById('add-amount').value=100" class="py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-white hover:bg-emerald-500/20 hover:text-emerald-400">&#8377;100</button>
+                        <button type="button" onclick="document.getElementById('add-amount').value=200" class="py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-white hover:bg-emerald-500/20 hover:text-emerald-400">&#8377;200</button>
+                        <button type="button" onclick="document.getElementById('add-amount').value=500" class="py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-white hover:bg-emerald-500/20 hover:text-emerald-400">&#8377;500</button>
+                    </div>
+                    <input type="number" id="add-amount" min="10" value="100" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">12-Digit UTR / Transaction Ref No.</label>
+                    <input type="text" id="add-utr" placeholder="e.g. 410928374651" required minlength="6" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
+                    Submit Payment Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Withdraw Winnings Modal -->
+    <div id="modal-withdraw" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+        <div class="bg-cardbg border border-zinc-700 w-full max-w-md rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="font-gaming font-bold text-xl text-white">WITHDRAW WINNINGS</h3>
+                <button onclick="closeModal('modal-withdraw')" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex justify-between items-center">
+                <span class="text-xs text-zinc-400">Withdrawable Balance:</span>
+                <span class="font-gaming font-bold text-lg text-amber-400">&#8377;<span id="modal-withdrawable-bal">0</span></span>
+            </div>
+
+            <form onsubmit="submitWithdraw(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Your UPI ID (GPay / PhonePe / Paytm)</label>
+                    <input type="text" id="withdraw-upi" placeholder="yourname@okaxis" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Amount to Withdraw (Min &#8377;50)</label>
+                    <input type="number" id="withdraw-amount" min="50" value="50" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold text-sm">
+                    Request Instant Withdrawal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Edit Profile Modal -->
+    <div id="modal-edit-profile" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+        <div class="bg-cardbg border border-zinc-700 w-full max-w-md rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="font-gaming font-bold text-xl text-white">EDIT GAMER PROFILE</h3>
+                <button onclick="closeModal('modal-edit-profile')" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveProfile(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">In-Game Name (IGN)</label>
+                    <input type="text" id="edit-ign" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Character UID</label>
+                    <input type="text" id="edit-uid" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Secret Admin PIN Verification Modal -->
+    <div id="modal-admin-pin" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-cardbg border border-amber-500/40 w-full max-w-xs rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400"></i>
+                    <h3 class="font-gaming font-bold text-lg text-white">ORGANIZER LOGIN</h3>
+                </div>
+                <button onclick="closeModal('modal-admin-pin')" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Enter Secret Admin PIN</label>
+                    <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="8" placeholder="****" required class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3.5 py-3 text-center text-lg tracking-[0.5em] font-mono text-amber-400 focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold text-sm transition">
+                    Unlock Admin Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const RUPEE = String.fromCharCode(8377);
+        const STORAGE_KEY = 'sologamer_app_state_v1';
+
+        const DEFAULT_SETTINGS = {
+            upiId: "sologamer.esports@upi",
+            adminPin: "2026",
+            welcomeBonus: 50
+        };
+
+        const EXTERNAL_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sologamer-live-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+// ... existing code ... -->
