@@ -1,314 +1,327 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Solo Gamer - Esports Tournament App</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter & Rajdhani -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        gaming: ['Rajdhani', 'sans-serif'],
-                    },
-                    colors: {
-                        darkbg: '#09090b',
-                        cardbg: '#121216',
-                        cardborder: '#27272a',
-                        accent: '#10b981',
-                        accenthover: '#059669',
-                        gold: '#f59e0b',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #050507;
-            color: #f4f4f5;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: contain;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .tab-active {
-            color: #10b981;
-        }
-        .tab-active i {
-            transform: translateY(-2px);
-            transition: transform 0.2s ease;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solo Gamer - Esports Arena</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #050507; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #09090b; border-left: 1px solid #1f1f23; border-right: 1px solid #1f1f23; padding-bottom: 84px; position: relative; }
+  
+  /* Header */
+  .header { position: sticky; top: 0; z-index: 30; background: rgba(9,9,11,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #27272a; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .logo-box { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #fff; line-height: 1.1; }
+  .brand h1 span { color: #10b981; }
+  .live-tag { font-size: 10px; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; display: inline-block; }
+  .wallet-btn { background: #141418; border: 1px solid #27272a; border-radius: 12px; padding: 7px 12px; color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .plus-badge { background: rgba(16,185,129,0.2); color: #10b981; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .exit-admin { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: none; }
+
+  /* Main Container */
+  .main { padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Banner */
+  .banner { background: linear-gradient(135deg, #064e3b, #115e59, #121216); border: 1px solid rgba(16,185,129,0.35); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .banner-badge { display: inline-block; background: rgba(16,185,129,0.2); color: #6ee7b7; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; margin-bottom: 6px; }
+  .banner h2 { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .banner p { font-size: 12px; color: #d4d4d8; line-height: 1.4; }
+
+  /* Filter Pills */
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn { background: #121216; color: #d4d4d8; border: 1px solid #27272a; padding: 8px 14px; border-radius: 11px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .filter-btn.active { background: #10b981; color: #052e16; border-color: #10b981; font-weight: 700; }
+
+  /* Section Title */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sec-head h3 { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+  .sec-head span { font-size: 12px; color: #a1a1aa; }
+
+  /* Match Cards */
+  .card { background: #121216; border: 1px solid #27272a; border-radius: 16px; padding: 15px; margin-bottom: 14px; }
+  .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .game-tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .game-tag.ff { background: rgba(249,115,22,0.15); color: #fb923c; border-color: rgba(249,115,22,0.3); }
+  .game-tag.ludo { background: rgba(56,189,248,0.15); color: #38bdf8; border-color: rgba(56,189,248,0.3); }
+  .time-txt { font-size: 11px; color: #a1a1aa; }
+  .card h4 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .map-txt { font-size: 12px; color: #71717a; margin-bottom: 12px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); background: #09090b; border: 1px solid #1f1f23; border-radius: 12px; padding: 10px 6px; text-align: center; margin-bottom: 12px; }
+  .stat-lbl { font-size: 10px; color: #71717a; text-transform: uppercase; display: block; margin-bottom: 2px; }
+  .stat-val { font-size: 15px; font-weight: 800; color: #fff; }
+  .stat-val.gold { color: #fbbf24; }
+  .stat-val.green { color: #10b981; }
+  .stat-mid { border-left: 1px solid #27272a; border-right: 1px solid #27272a; }
+
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .prog-wrap { flex: 1; }
+  .prog-txt { display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; margin-bottom: 5px; }
+  .prog-bar { height: 6px; background: #27272a; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #10b981; border-radius: 99px; }
+
+  .btn { border: none; border-radius: 11px; padding: 10px 16px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-green { background: #10b981; color: #052e16; }
+  .btn-amber { background: #f59e0b; color: #18181b; }
+  .btn-dark { background: #27272a; color: #f4f4f5; }
+  .btn-joined { background: #18181b; color: #10b981; border: 1px solid rgba(16,185,129,0.4); }
+  .btn-red { background: rgba(244,63,94,0.18); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .btn-full { width: 100%; padding: 12px; font-size: 13px; }
+
+  /* Wallet & Forms */
+  .wallet-card { background: linear-gradient(145deg, #141418, #064e3b44); border: 1px solid #27272a; border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+  .bal-big { font-size: 34px; font-weight: 800; color: #fff; margin: 4px 0 14px; }
+  .bal-big span { color: #10b981; font-size: 24px; }
+  .sub-bals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .sub-box { background: #09090b; border: 1px solid #27272a; border-radius: 12px; padding: 10px; }
+  .sub-box span { font-size: 11px; color: #a1a1aa; display: block; }
+  .sub-box strong { font-size: 16px; color: #fff; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Inputs & Modals */
+  .input-grp { margin-bottom: 12px; }
+  .input-grp label { display: block; font-size: 11px; color: #a1a1aa; margin-bottom: 5px; }
+  .inp { width: 100%; background: #09090b; border: 1px solid #3f3f46; border-radius: 11px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; }
+  .inp:focus { border-color: #10b981; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-box { background: #121216; border: 1px solid #3f3f46; border-radius: 18px; padding: 18px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; padding-bottom: 10px; margin-bottom: 14px; }
+  .modal-head h3 { font-size: 16px; font-weight: 800; }
+  .close-btn { background: none; border: none; color: #a1a1aa; font-size: 20px; cursor: pointer; }
+
+  /* Room Box */
+  .room-box { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .room-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; }
+
+  /* Bottom Nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #0c0c0f; border-top: 1px solid #27272a; display: flex; justify-content: space-around; padding: 8px 4px; z-index: 40; }
+  .nav-item { background: none; border: none; color: #71717a; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 6px 12px; cursor: pointer; }
+  .nav-item.active { color: #10b981; }
+
+  /* Admin Tabs */
+  .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #121216; padding: 6px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 14px; }
+  .atab { background: none; border: none; color: #a1a1aa; padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .atab.active { background: #f59e0b; color: #18181b; }
+
+  /* Toast */
+  .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid #10b981; color: #6ee7b7; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 600; z-index: 99; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.6); text-align: center; width: 88%; max-width: 360px; }
+</style>
 </head>
-<body class="font-sans antialiased selection:bg-emerald-500 selection:text-white">
+<body>
 
-    <!-- Mobile App Shell Container -->
-    <div id="app-shell" class="w-full max-w-md mx-auto min-h-screen bg-darkbg relative flex flex-col border-x border-zinc-800/80 shadow-2xl pb-24">
-        
-        <!-- Top App Header -->
-        <header class="sticky top-0 z-30 bg-darkbg/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-            <div onclick="handleSecretAdminTap()" class="flex items-center gap-2.5 cursor-pointer select-none active:scale-95 transition">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                    <i class="fa-solid fa-trophy text-white text-base"></i>
-                </div>
-                <div>
-                    <h1 class="font-gaming font-bold text-xl tracking-wide leading-none text-white">SOLO <span class="text-emerald-400">GAMER</span></h1>
-                    <span id="mode-indicator" class="text-[10px] font-medium uppercase tracking-wider text-emerald-400 flex items-center gap-1 mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Live Arena
-                    </span>
-                </div>
-            </div>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand" onclick="secretTap()">
+      <div class="logo-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+      </div>
+      <div>
+        <h1>SOLO <span>GAMER</span></h1>
+        <div class="live-tag" id="mode-lbl"><span class="dot"></span> Live Arena</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="exit-admin" id="exit-admin-btn" onclick="goTab('home')">Exit Admin</button>
+      <button class="wallet-btn" onclick="goTab('wallet')">
+        &#8377;<span id="top-bal">0</span>
+        <span class="plus-badge">+</span>
+      </button>
+    </div>
+  </header>
 
-            <div class="flex items-center gap-2">
-                <!-- Exit Admin Button (Visible ONLY when Admin is unlocked) -->
-                <button onclick="exitAdminMode()" id="admin-exit-btn" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1.5 transition active:scale-95">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Exit Admin</span>
-                </button>
+  <div class="toast" id="toast"></div>
 
-                <!-- Wallet Pill -->
-                <button onclick="switchTab('wallet')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/50 flex items-center gap-1.5 transition active:scale-95">
-                    <i class="fa-solid fa-wallet text-emerald-400 text-xs"></i>
-                    <span class="font-gaming font-bold text-sm text-white">&#8377;<span id="header-balance">0</span></span>
-                    <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] ml-0.5">+</span>
-                </button>
-            </div>
-        </header>
+  <main class="main">
+    <!-- 1. MATCHES HOME -->
+    <div class="view active" id="view-home">
+      <div class="banner">
+        <span class="banner-badge">Daily Mega Custom</span>
+        <h2>Khelo &amp; Jeeto Real Cash!</h2>
+        <p>Room ID &amp; Password match start se 15 min pehle "My Room" tab mein milega.</p>
+      </div>
 
-        <!-- Toast Notification Container -->
-        <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('ALL', this)">All Games</button>
+        <button class="filter-btn" onclick="setFilter('BGMI', this)">BGMI</button>
+        <button class="filter-btn" onclick="setFilter('Free Fire', this)">Free Fire MAX</button>
+        <button class="filter-btn" onclick="setFilter('Ludo', this)">Ludo King</button>
+      </div>
 
-        <!-- ==================== MAIN CONTENT VIEWS ==================== -->
-        <main class="flex-1 p-4 space-y-5">
+      <div class="sec-head">
+        <h3>UPCOMING TOURNAMENTS</h3>
+        <span id="match-count">3 Matches</span>
+      </div>
 
-            <!-- 1. HOME VIEW (TOURNAMENTS) -->
-            <section id="view-home" class="space-y-4">
-                <!-- Promo Banner -->
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-900/80 via-teal-900/70 to-zinc-900 border border-emerald-500/30 p-4 shadow-lg">
-                    <div class="relative z-10 max-w-[82%]">
-                        <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-1">Daily Mega Custom</span>
-                        <h2 class="font-gaming font-bold text-xl text-white leading-tight">Khelo & Jeeto Real Cash Instantly!</h2>
-                        <p class="text-xs text-zinc-300 mt-1">Room ID & Password match start se 15 min pehle "My Room" mein milega.</p>
-                    </div>
-                    <i class="fa-solid fa-gamepad text-6xl text-emerald-400/15 absolute -right-2 -bottom-2 rotate-12"></i>
-                </div>
+      <div id="matches-container"></div>
+    </div>
 
-                <!-- Game Category Filter Pills -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                    <button onclick="filterGame('ALL')" data-game="ALL" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20 whitespace-nowrap transition">
-                        All Games
-                    </button>
-                    <button onclick="filterGame('BGMI')" data-game="BGMI" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
-                        BGMI
-                    </button>
-                    <button onclick="filterGame('Free Fire')" data-game="Free Fire" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
-                        Free Fire MAX
-                    </button>
-                    <button onclick="filterGame('Ludo')" data-game="Ludo" class="game-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-cardbg text-zinc-300 border border-cardborder hover:border-zinc-600 whitespace-nowrap transition">
-                        Ludo King
-                    </button>
-                </div>
+    <!-- 2. MY ROOM -->
+    <div class="view" id="view-mymatches">
+      <div class="sec-head">
+        <h3>MY JOINED MATCHES</h3>
+        <span id="my-count">0 Joined</span>
+      </div>
+      <div id="my-matches-container"></div>
+    </div>
 
-                <!-- Section Header -->
-                <div class="flex items-center justify-between">
-                    <h3 class="font-gaming font-bold text-lg tracking-wide text-white flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        UPCOMING TOURNAMENTS
-                    </h3>
-                    <span id="match-count-badge" class="text-xs text-zinc-400">3 Matches</span>
-                </div>
+    <!-- 3. WALLET -->
+    <div class="view" id="view-wallet">
+      <div class="wallet-card">
+        <span style="font-size:11px;color:#a1a1aa;text-transform:uppercase;">Total Wallet Balance</span>
+        <div class="bal-big"><span>&#8377;</span><span id="w-total">0</span></div>
+        <div class="sub-bals">
+          <div class="sub-box"><span>Deposit Cash</span><strong>&#8377;<span id="w-dep">0</span></strong></div>
+          <div class="sub-box"><span>Winning Cash</span><strong style="color:#fbbf24;">&#8377;<span id="w-win">0</span></strong></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="openModal('modal-add')">+ Add Money</button>
+          <button class="btn btn-dark" onclick="openModal('modal-withdraw')">Withdraw</button>
+        </div>
+      </div>
 
-                <!-- Tournament Cards List -->
-                <div id="matches-list" class="space-y-4"></div>
-            </section>
+      <div class="sec-head"><h3>TRANSACTIONS</h3></div>
+      <div id="tx-container"></div>
+    </div>
 
-            <!-- 2. MY MATCHES VIEW (ROOM ID & PASSWORD) -->
-            <section id="view-mymatches" class="hidden space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-gaming font-bold text-xl text-white">MY JOINED MATCHES</h2>
-                    <span class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300" id="joined-count">0 Joined</span>
-                </div>
+    <!-- 4. PROFILE -->
+    <div class="view" id="view-profile">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h3 id="p-ign" style="font-size:18px;font-weight:800;">SoloPlayer_01</h3>
+          <p style="font-size:12px;color:#a1a1aa;margin-top:2px;">UID: <span id="p-uid">5192837465</span></p>
+        </div>
+        <button class="btn btn-dark" onclick="openModal('modal-profile')">Edit</button>
+      </div>
 
-                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
-                    <i class="fa-solid fa-key text-amber-400 text-sm mt-0.5"></i>
-                    <p class="text-xs text-amber-200/90 leading-relaxed">
-                        Match shuru hone se 10-15 minute pehle yahan <strong>Room ID aur Password</strong> show hoga. Time par custom room join karein.
-                    </p>
-                </div>
+      <div class="stats-grid" style="margin-bottom:14px;">
+        <div><span class="stat-lbl">Played</span><span class="stat-val" id="p-played">0</span></div>
+        <div class="stat-mid"><span class="stat-lbl">Won</span><span class="stat-val gold">&#8377;<span id="p-won">0</span></span></div>
+        <div><span class="stat-lbl">Status</span><span class="stat-val green">Active</span></div>
+      </div>
 
-                <div id="my-matches-list" class="space-y-4"></div>
-            </section>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;" onclick="secretTap()">
+        <span style="font-size:13px;color:#d4d4d8;">Solo Gamer App v3.0 (Tap 5x for Admin)</span>
+        <button class="btn btn-amber" onclick="event.stopPropagation(); openModal('modal-pin')">Admin</button>
+      </div>
+    </div>
 
-            <!-- 3. WALLET VIEW -->
-            <section id="view-wallet" class="hidden space-y-5">
-                <!-- Total Balance Card -->
-                <div class="rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950/50 border border-zinc-800 p-5 shadow-xl">
-                    <p class="text-xs text-zinc-400 uppercase tracking-wider font-medium">Total Wallet Balance</p>
-                    <div class="flex items-baseline gap-1 mt-1">
-                        <span class="text-2xl font-bold text-emerald-400">&#8377;</span>
-                        <span id="wallet-total" class="font-gaming font-bold text-4xl text-white">0</span>
-                    </div>
+    <!-- 5. ADMIN PANEL -->
+    <div class="view" id="view-admin">
+      <div class="card" style="border-color:rgba(245,158,11,0.4);">
+        <span class="game-tag">Organizer Control Panel</span>
+        <h3 style="font-size:18px;font-weight:800;margin-top:6px;">SOLO GAMER ADMIN</h3>
+      </div>
 
-                    <!-- Sub-balances -->
-                    <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-zinc-800/80">
-                        <div class="bg-darkbg/60 p-3 rounded-xl border border-zinc-800/60">
-                            <span class="text-[11px] text-zinc-400 block">Deposit Cash</span>
-                            <span class="font-gaming font-bold text-lg text-white">&#8377;<span id="wallet-deposit">0</span></span>
-                        </div>
-                        <div class="bg-darkbg/60 p-3 rounded-xl border border-zinc-800/60">
-                            <span class="text-[11px] text-zinc-400 block">Winning Cash</span>
-                            <span class="font-gaming font-bold text-lg text-amber-400">&#8377;<span id="wallet-winnings">0</span></span>
-                        </div>
-                    </div>
+      <div class="admin-tabs">
+        <button class="atab active" id="atab-create" onclick="setAdminTab('create')">+ Match</button>
+        <button class="atab" id="atab-rooms" onclick="setAdminTab('rooms')">Rooms</button>
+        <button class="atab" id="atab-pay" onclick="setAdminTab('pay')">Payments</button>
+        <button class="atab" id="atab-setup" onclick="setAdminTab('setup')">Settings</button>
+      </div>
 
-                    <!-- Action Buttons -->
-                    <div class="grid grid-cols-2 gap-3 mt-4">
-                        <button onclick="openModal('modal-add-money')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-95">
-                            <i class="fa-solid fa-circle-plus"></i> Add Money
-                        </button>
-                        <button onclick="openModal('modal-withdraw')" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm border border-zinc-700 flex items-center justify-center gap-2 transition active:scale-95">
-                            <i class="fa-solid fa-building-columns text-amber-400"></i> Withdraw
-                        </button>
-                    </div>
-                </div>
+      <!-- Admin Create -->
+      <div id="asub-create" class="card">
+        <form onsubmit="createMatch(event)">
+          <div class="input-grp">
+            <label>Game</label>
+            <select id="m-game" class="inp">
+              <option value="BGMI">BGMI</option>
+              <option value="Free Fire">Free Fire MAX</option>
+              <option value="Ludo">Ludo King</option>
+            </select>
+          </div>
+          <div class="input-grp">
+            <label>Tournament Name</label>
+            <input type="text" id="m-title" class="inp" placeholder="e.g. Solo Gamer Squad Cup" required>
+          </div>
+          <div class="input-grp">
+            <label>Match Time</label>
+            <input type="text" id="m-time" class="inp" value="Today, 9:00 PM" required>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div><label style="font-size:10px;color:#a1a1aa;">Entry (&#8377;)</label><input type="number" id="m-entry" class="inp" value="20" required></div>
+            <div><label style="font-size:10px;color:#a1a1aa;">Prize (&#8377;)</label><input type="number" id="m-prize" class="inp" value="800" required></div>
+            <div><label style="font-size:10px;color:#a1a1aa;">Slots</label><input type="number" id="m-slots" class="inp" value="48" required></div>
+          </div>
+          <button type="submit" class="btn btn-amber btn-full">Launch Tournament</button>
+        </form>
+      </div>
 
-                <!-- Transaction History -->
-                <div>
-                    <h3 class="font-gaming font-bold text-lg text-white mb-3">RECENT TRANSACTIONS</h3>
-                    <div id="transactions-list" class="space-y-2.5"></div>
-                </div>
-            </section>
+      <!-- Admin Rooms -->
+      <div id="asub-rooms" style="display:none;"></div>
 
-            <!-- 4. PROFILE VIEW -->
-            <section id="view-profile" class="hidden space-y-5">
-                <!-- Profile Header Card -->
-                <div class="rounded-2xl bg-cardbg border border-cardborder p-5 flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-cyan-500 p-0.5 shrink-0">
-                        <div class="w-full h-full bg-zinc-900 rounded-[14px] flex items-center justify-center">
-                            <i class="fa-solid fa-user-astronaut text-2xl text-emerald-400"></i>
-                        </div>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <h2 id="profile-name-display" class="font-gaming font-bold text-xl text-white truncate">SoloPlayer_01</h2>
-                        <p class="text-xs text-zinc-400 truncate">UID: <span id="profile-uid-display" class="text-zinc-200 font-mono">5192837465</span></p>
-                        <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">
-                            <i class="fa-solid fa-circle-check"></i> Verified Player
-                        </span>
-                    </div>
-                    <button onclick="openModal('modal-edit-profile')" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-                </div>
+      <!-- Admin Payments -->
+      <div id="asub-pay" style="display:none;"></div>
 
-                <!-- Career Stats -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
-                        <i class="fa-solid fa-crosshairs text-emerald-400 text-sm mb-1"></i>
-                        <div id="stat-matches" class="font-gaming font-bold text-xl text-white">0</div>
-                        <div class="text-[11px] text-zinc-400">Played</div>
-                    </div>
-                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
-                        <i class="fa-solid fa-skull text-rose-400 text-sm mb-1"></i>
-                        <div id="stat-kills" class="font-gaming font-bold text-xl text-white">0</div>
-                        <div class="text-[11px] text-zinc-400">Total Kills</div>
-                    </div>
-                    <div class="bg-cardbg border border-cardborder rounded-xl p-3 text-center">
-                        <i class="fa-solid fa-indian-rupee-sign text-amber-400 text-sm mb-1"></i>
-                        <div id="stat-won" class="font-gaming font-bold text-xl text-white">&#8377;0</div>
-                        <div class="text-[11px] text-zinc-400">Total Won</div>
-                    </div>
-                </div>
+      <!-- Admin Settings -->
+      <div id="asub-setup" style="display:none;">
+        <div class="card">
+          <h4 style="margin-bottom:10px;">Send Winning Prize</h4>
+          <div style="display:flex;gap:8px;">
+            <input type="number" id="win-amt" class="inp" placeholder="Amount &#8377;">
+            <button class="btn btn-amber" onclick="sendWin()">Send</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:10px;">UPI &amp; PIN Settings</h4>
+          <form onsubmit="saveSettings(event)">
+            <div class="input-grp"><label>Your UPI ID</label><input type="text" id="set-upi" class="inp" required></div>
+            <div class="input-grp"><label>Admin PIN</label><input type="text" id="set-pin" class="inp" required></div>
+            <button type="submit" class="btn btn-green btn-full">Save Settings</button>
+          </form>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:6px;">Download App Logo Icon</h4>
+          <p style="font-size:11px;color:#a1a1aa;margin-bottom:10px;">WebIntoApp mein lagane ke liye apna gaming icon download karein:</p>
+          <button class="btn btn-dark btn-full" onclick="downloadIcon()">Download Gaming Icon (.PNG)</button>
+        </div>
+      </div>
+    </div>
+  </main>
 
-                <!-- Refer & Earn Box -->
-                <div class="rounded-2xl bg-gradient-to-r from-indigo-950/80 to-purple-950/60 border border-indigo-500/30 p-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="font-gaming font-bold text-lg text-white">REFER & EARN &#8377;20</h3>
-                            <p class="text-xs text-indigo-200/80 mt-0.5">Dost ko invite karein aur uske pehle match par &#8377;20 bonus paayein.</p>
-                        </div>
-                        <i class="fa-solid fa-gift text-3xl text-indigo-400"></i>
-                    </div>
-                    <div class="mt-3 flex items-center gap-2">
-                        <div class="flex-1 bg-darkbg/80 border border-indigo-500/30 rounded-xl px-3 py-2 font-mono text-sm font-bold text-indigo-300 tracking-wider">
-                            SOLO2026
-                        </div>
-                        <button onclick="copyText('SOLO2026', 'Referral Code')" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs transition active:scale-95">
-                            Copy
-                        </button>
-                    </div>
-                </div>
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bnav">
+    <button class="nav-item active" id="nav-home" onclick="goTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+      Matches
+    </button>
+    <button class="nav-item" id="nav-mymatches" onclick="goTab('mymatches')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      My Room
+    </button>
+    <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      Wallet
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="goTab('profile')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Profile
+    </button>
+  </nav>
+</div>
 
-                <!-- App Options -->
-                <div class="bg-cardbg border border-cardborder rounded-2xl divide-y divide-zinc-800/80 overflow-hidden">
-                    <div class="p-3.5 flex items-center justify-between text-left">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-shield-halved text-emerald-400 w-5 text-center"></i>
-                            <span class="text-sm font-medium text-white">Fair Play & Anti-Cheat</span>
-                        </div>
-                        <span class="text-xs font-semibold text-emerald-400">Active</span>
-                    </div>
-                    <div onclick="handleSecretAdminTap()" class="p-3.5 flex items-center justify-between text-left cursor-pointer select-none">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-circle-info text-zinc-400 w-5 text-center"></i>
-                            <span class="text-sm font-medium text-zinc-300">App Version</span>
-                        </div>
-                        <span class="text-xs font-mono text-zinc-500">v2.8 Live</span>
-                    </div>
-                </div>
-            </section>
+<!-- Join Modal -->
+<div class="modal" id="modal-join">
+  <div class="modal-box">
+    <div class="modal-head"><h3>JOIN TOURNAMENT</h3><button class="close-btn" onclick="closeModal('modal-join')">&times;</button></div>
+    <p id="join-info" style="font-size:13px;color:#d4d4d8;margin-bottom:12px;"></p>
+    <div class="input-grp"><label>Your In-Game Name (IGN)</label><input type="text" id="join-ign" class="inp"></div>
+    <button class="btn btn-green btn-full" onclick="confirmJoin()">Pay &amp; Join Match</button>
+  </div>
+</div>
 
-            <!-- 5. SECRET ORGANIZER ADMIN PANEL -->
-            <section id="view-admin" class="hidden space-y-4">
-                <!-- Organizer Header Card -->
-                <div class="rounded-2xl bg-gradient-to-r from-amber-950/70 via-zinc-900 to-zinc-900 border border-amber-500/40 p-4 shadow-lg">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">Organizer Access</span>
-                            <h2 class="font-gaming font-bold text-xl text-white mt-1">TOURNAMENT CONTROL PANEL</h2>
-                        </div>
-                        <i class="fa-solid fa-crown text-2xl text-amber-400"></i>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-zinc-800/80 text-center">
-                        <div>
-                            <span class="text-[10px] text-zinc-400 block">Live Matches</span>
-                            <span id="admin-stat-matches" class="font-gaming font-bold text-lg text-white">3</span>
-                        </div>
-                        <div class="border-x border-zinc-800">
-                            <span class="text-[10px] text-zinc-400 block">Total Players</span>
-                            <span id="admin-stat-players" class="font-gaming font-bold text-lg text-emerald-400">1</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-zinc-400 block">Pending Req</span>
-                            <span id="admin-stat-pending" class="font-gaming font-bold text-lg text-amber-400">0</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Admin Navigation Sub-Tabs -->
-                <div class="grid grid-cols-4 gap-1.5 bg-zinc-900 p-1.5 rounded-xl border border-zinc-800">
-                    <button onclick="switchAdminSubTab('create')" id="admintab-create" class="admin-sub-btn py-2 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 transition">
-                        + Match
-                    </button>
-                    <button onclick="switchAdminSubTab('rooms')" id="admintab-rooms" class="admin-sub-btn py-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">
-                        Rooms
-                    </button>
-                    <button onclick="switchAdminSubTab('payments')" id="admintab-payments" class="admin-sub-btn py-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition relative">
-                        Payments
-                        <span id="pending-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] flex items-center justify-center font-bold">0</span>
-                    </button>
-                    <button onclick="switchAdminSubTab('setup')" id="admintab-
+<!-- Add Money Modal -->
+<div class="modal" id="modal-add">
+  <div class="modal-box">
+    <div class="modal-head"><h3>ADD MONEY VIA UPI</h3><button class="close-btn" onclick="closeModal('modal-add')">&times;</button></div>
+    <div style="background:#18181b;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span id="show-upi" style="font-family:monospace;font-size:12px;color:#10b981;"
